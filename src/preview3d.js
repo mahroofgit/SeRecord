@@ -169,11 +169,11 @@ export function createViewer(canvas) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.25;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
-  scene.add(new HemisphereLight(0xffffff, 0x334155, 1.4));
+  scene.add(new HemisphereLight(0xffffff, 0x475569, 1.6));
   scene.add(new AmbientLight(0xffffff, 0.25));
   const key = new DirectionalLight(0xffffff, 2.2);
   key.position.set(3, 5, 4);

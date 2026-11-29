@@ -1346,6 +1346,36 @@
         font-size: 0.68rem;
         font-weight: 800;
       }
+      .pv-bgs {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        display: flex;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 999px;
+        background: rgba(9, 19, 42, 0.55);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 2;
+      }
+      .pv-bg {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        padding: 0;
+      }
+      .pv-bg.on {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(134, 239, 172, 0.35);
+      }
+      .pv-tile img {
+        border-radius: 12px;
+      }
+      .pv-stage.light .pv-empty {
+        color: #475569;
+      }
       .pv-chips {
         display: flex;
         gap: 8px;
@@ -1415,6 +1445,11 @@
       }
       .pv-tile .cat-no {
         z-index: 1;
+        top: 12px;
+        left: 12px;
+        background: rgba(9, 19, 42, 0.78);
+        padding: 2px 7px;
+        border-radius: 999px;
       }
 
       #fabMenu {
@@ -1560,7 +1595,7 @@
             </div>
             <button class="link-btn hidden" id="btnUndoRestore">Undo last restore</button>
           </div>
-          <div class="version">Sol3D v2.7.1 · data stays on this device</div>
+          <div class="version">Sol3D v2.8 · data stays on this device</div>
         </div>
       </section>
     </div>
@@ -1600,6 +1635,7 @@
         </div>
         <div class="pv-stage">
           <canvas id="pvCanvas"></canvas>
+          <div class="pv-bgs" id="pvBgs" aria-label="Background"></div>
           <div class="pv-empty" id="pvEmpty">
             <button class="btn accent" id="btnPickSTL">Choose STL file</button>
             <span>The file is only used for this preview and isn't saved.</span>
@@ -3166,7 +3202,28 @@
 
       /* ---------- 3D preview (STL in stock colours) ---------- */
       const PV_GREY = "#9ca3af";
-      const PV_BUILD = "2.7.1"; // bump whenever vendor/preview3d.js is rebuilt
+      const PV_BUILD = "2.8"; // bump whenever vendor/preview3d.js is rebuilt
+
+      // Showcase backdrops: used in the viewer, the colour sheet tiles and the saved image
+      const PV_BACKDROPS = [
+        { id: "midnight", label: "Midnight", inner: "#22324f", outer: "#101b31" },
+        { id: "studio", label: "Studio white", inner: "#ffffff", outer: "#d9dee5", light: true },
+        { id: "grey", label: "Studio grey", inner: "#a7aeb6", outer: "#5f666f" },
+        { id: "charcoal", label: "Charcoal", inner: "#3b3b3f", outer: "#111113" },
+      ];
+      const pvBackdrop = () => PV_BACKDROPS.find((b) => b.id === meta.pvBg) || PV_BACKDROPS[0];
+      const bgCSS = (b) => `radial-gradient(circle at 50% 40%, ${b.inner} 0%, ${b.outer} 75%)`;
+
+      function pvApplyBackdrop() {
+        const b = pvBackdrop();
+        const stage = document.querySelector(".pv-stage");
+        stage.style.background = bgCSS(b);
+        stage.classList.toggle("light", !!b.light);
+        $("pvBgs").innerHTML = PV_BACKDROPS.map(
+          (x) => `<button class="pv-bg${x.id === b.id ? " on" : ""}" data-bg="${x.id}" title="${x.label}" aria-label="${x.label}" style="background:${bgCSS(x)}"></button>`
+        ).join("");
+        document.querySelectorAll("#pvGrid .pv-tile img").forEach((img) => (img.style.background = bgCSS(b)));
+      }
       let pvMod = null;
       let pvViewer = null;
       let pvSelected = null; // { hex, type, no, color } or custom
@@ -3222,6 +3279,7 @@
 
       async function openPreview() {
         $("previewOverlay").classList.add("open");
+        pvApplyBackdrop();
         $("fab").style.display = "none";
         pvShow("viewer");
         pvSetStatus();
@@ -3356,7 +3414,9 @@
             const tile = document.createElement("div");
             tile.className = "cat-tile pv-tile";
             tile.innerHTML = `<span class="cat-no">#${t.no}</span><img alt=""><span class="cat-name">${esc(t.color)}</span>`;
-            tile.querySelector("img").src = canvas.toDataURL("image/png");
+            const img = tile.querySelector("img");
+            img.src = canvas.toDataURL("image/png");
+            img.style.background = bgCSS(pvBackdrop());
             cg.appendChild(tile);
           }
           grid.appendChild(wrap);
@@ -3416,10 +3476,22 @@
             x.strokeStyle = "#263552";
             x.lineWidth = 2;
             x.stroke();
+            // backdrop behind the render
+            const bd = pvBackdrop();
+            const grad = x.createRadialGradient(cx + 14 + imgS / 2, cy + 14 + imgS * 0.4, 0, cx + 14 + imgS / 2, cy + 14 + imgS * 0.4, imgS * 0.75);
+            grad.addColorStop(0, bd.inner);
+            grad.addColorStop(1, bd.outer);
+            rr(cx + 14, cy + 14, imgS, imgS, 16);
+            x.fillStyle = grad;
+            x.fill();
             x.drawImage(canvas, cx + 14, cy + 14, imgS, imgS);
-            x.fillStyle = "#86efac";
             x.font = font(900, 26);
-            x.fillText(`#${t.no}`, cx + 18, cy + 40);
+            const nw = x.measureText(`#${t.no}`).width;
+            rr(cx + 22, cy + 22, nw + 20, 36, 18);
+            x.fillStyle = "rgba(9,19,42,0.78)";
+            x.fill();
+            x.fillStyle = "#86efac";
+            x.fillText(`#${t.no}`, cx + 32, cy + 49);
             x.fillStyle = "#f1f5f9";
             x.font = font(750, 30);
             x.textAlign = "center";
@@ -3738,6 +3810,13 @@
       $("btnPvRender").onclick = pvRenderAll;
       $("btnPvBack").onclick = () => pvShow("viewer");
       $("btnPvSave").onclick = pvSaveImage;
+      $("pvBgs").onclick = (e) => {
+        const b = e.target.closest("[data-bg]");
+        if (!b) return;
+        meta.pvBg = b.dataset.bg;
+        saveMeta();
+        pvApplyBackdrop();
+      };
       $("pvChips").onclick = (e) => {
         const c = e.target.closest(".pv-chip[data-key]");
         if (!c) return;
