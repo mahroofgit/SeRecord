@@ -2,7 +2,7 @@
 // Network-first: you always get the latest version when online,
 // and the cached copy when offline. Bump CACHE when shipping changes
 // to clean out old caches (not required for updates to reach users).
-const CACHE = "sol3d-v5";
+const CACHE = "sol3d-v6";
 const ASSETS = [
   "./",
   "index.html",
@@ -32,7 +32,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
 
   e.respondWith(
-    fetch(req)
+    // no-cache: always check with the server (cheap 304 if unchanged) so updates are never stale
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

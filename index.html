@@ -1560,7 +1560,7 @@
             </div>
             <button class="link-btn hidden" id="btnUndoRestore">Undo last restore</button>
           </div>
-          <div class="version">Sol3D v2.7 · data stays on this device</div>
+          <div class="version">Sol3D v2.7.1 · data stays on this device</div>
         </div>
       </section>
     </div>
@@ -3166,6 +3166,7 @@
 
       /* ---------- 3D preview (STL in stock colours) ---------- */
       const PV_GREY = "#9ca3af";
+      const PV_BUILD = "2.7.1"; // bump whenever vendor/preview3d.js is rebuilt
       let pvMod = null;
       let pvViewer = null;
       let pvSelected = null; // { hex, type, no, color } or custom
@@ -3173,7 +3174,8 @@
       let pvFileName = "";
 
       async function load3D() {
-        if (!pvMod) pvMod = await import("./vendor/preview3d.js");
+        // versioned URL so phones never mix a new page with an old cached viewer
+        if (!pvMod) pvMod = await import(`./vendor/preview3d.js?v=${PV_BUILD}`);
         return pvMod;
       }
 
