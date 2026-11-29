@@ -1112,6 +1112,169 @@
       .use-amt {
         color: var(--warn) !important;
       }
+      /* ---------- COLOUR CATALOGUE ---------- */
+      .hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--accent-dim);
+        border: 1px solid rgba(134, 239, 172, 0.3);
+        color: var(--accent);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+      .pill-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
+      #catalogOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 650;
+        background: var(--bg);
+        display: none;
+        flex-direction: column;
+        padding: calc(var(--safe-t) + 10px) 16px calc(var(--safe-b) + 16px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #catalogOverlay.open {
+        display: flex;
+      }
+      .cat-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 4px;
+      }
+      .cat-head h2 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: -0.5px;
+      }
+      .cat-head h2 span {
+        color: var(--accent);
+      }
+      .cat-sub {
+        color: var(--sub);
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-top: 3px;
+      }
+      .cat-tools {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0 4px;
+      }
+      .chip {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--sub);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+      .chip.on {
+        color: var(--accent);
+        border-color: rgba(134, 239, 172, 0.4);
+        background: var(--accent-dim);
+      }
+      .cat-group {
+        margin-top: 14px;
+      }
+      .cat-group-title {
+        display: flex;
+        justify-content: space-between;
+        color: var(--sub);
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        padding: 0 2px 7px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+      .cat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .cat-tile {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px 6px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        min-width: 0;
+      }
+      .cat-no {
+        position: absolute;
+        top: 7px;
+        left: 8px;
+        font-size: 0.68rem;
+        font-weight: 900;
+        color: var(--accent);
+        font-family: var(--mono);
+      }
+      .cat-qty {
+        position: absolute;
+        top: 7px;
+        right: 8px;
+        font-size: 0.62rem;
+        font-weight: 800;
+        color: var(--sub);
+        font-family: var(--mono);
+      }
+      .cat-swatch {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.16);
+        box-shadow: inset 0 0 0 7px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.35);
+      }
+      .cat-swatch.none {
+        border-style: dashed;
+        box-shadow: none;
+      }
+      .cat-name {
+        font-size: 0.8rem;
+        font-weight: 750;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .cat-brand {
+        font-size: 0.6rem;
+        color: var(--muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-top: -4px;
+      }
+      .cat-foot {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.62rem;
+        margin-top: 16px;
+      }
+
       #fabMenu {
         position: fixed;
         right: 18px;
@@ -1190,8 +1353,16 @@
       <!-- ============ FILAMENT STOCK ============ -->
       <section id="view-stock" class="view hidden">
         <div class="hero">
-          <div class="hero-label">Total filament spend</div>
-          <div class="hero-total num">$<span id="spendTotal">0.00</span></div>
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">Total filament spend</div>
+              <div class="hero-total num">$<span id="spendTotal">0.00</span></div>
+            </div>
+            <button class="pill-btn" id="btnCatalog" aria-label="Colour catalogue">
+              <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" /></svg>
+              Colours
+            </button>
+          </div>
           <div class="hero-stats">
             <div><span class="stat-label">In stock</span><span class="stat-val num" id="statOnHand">0</span></div>
             <div><span class="stat-label">Used</span><span class="stat-val num" id="statUsed">0</span></div>
@@ -1241,7 +1412,7 @@
             </div>
             <button class="link-btn hidden" id="btnUndoRestore">Undo last restore</button>
           </div>
-          <div class="version">Sol3D v2.4 · data stays on this device</div>
+          <div class="version">Sol3D v2.5 · data stays on this device</div>
         </div>
       </section>
     </div>
@@ -1249,6 +1420,24 @@
     <button class="fab" id="fab" aria-label="Log sale">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
     </button>
+
+    <div id="catalogOverlay" role="dialog" aria-modal="true">
+      <div class="cat-head">
+        <div>
+          <h2>Colours <span>in stock</span></h2>
+          <div class="cat-sub" id="catalogSub"></div>
+        </div>
+        <button class="close-btn" id="btnCloseCatalog" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="cat-tools">
+        <button class="chip" id="chipBrand">Brand</button>
+        <button class="chip" id="chipQty">Spools</button>
+      </div>
+      <div id="catalogBody"></div>
+      <div class="cat-foot">Sol3D · quote the number to choose a colour</div>
+    </div>
 
     <div id="fabMenu">
       <button class="fm-buy" id="fmBuy">+ Add purchase</button>
@@ -1677,6 +1866,12 @@
         delete out.used;
         const strs = (a) => (Array.isArray(a) ? [...new Set(a.map(String).filter(Boolean))] : []);
         out.brands = strs(src.brands);
+        // Permanent colour numbers for the customer catalogue: { map: { "type|colour": n }, next }
+        const cat = isObj(src.catalog) ? src.catalog : {};
+        out.catalog = { map: {}, next: Math.max(1, Math.round(Number(cat.next) || 1)) };
+        if (isObj(cat.map)) for (const k of Object.keys(cat.map)) if (Number(cat.map[k]) > 0) out.catalog.map[k] = Math.round(Number(cat.map[k]));
+        const maxNo = Math.max(0, ...Object.values(out.catalog.map));
+        if (out.catalog.next <= maxNo) out.catalog.next = maxNo + 1;
         out.types = strs(src.types);
         return out;
       }
@@ -1684,7 +1879,8 @@
       // Persist one-time conversions (older stock formats) right away so they don't re-run
       try {
         const rawInv = JSON.parse(localStorage.getItem(KEY_INV) || "null");
-        if (isObj(rawInv) && (!Array.isArray(rawInv.usages) || !Array.isArray(rawInv.purchases)))
+        const numbered = assignCatalogNumbers();
+        if (numbered || (isObj(rawInv) && (!Array.isArray(rawInv.usages) || !Array.isArray(rawInv.purchases))))
           localStorage.setItem(KEY_INV, JSON.stringify(inventory));
       } catch (e) {}
 
@@ -1694,7 +1890,31 @@
         } catch (e) {}
       }
 
+      // Give every named colour (material + colour) a number once; numbers are never reused
+      function catalogKey(x) {
+        return `${x.type}|${String(x.color || "").trim().toLowerCase()}`;
+      }
+      function assignCatalogNumbers() {
+        const firstSeen = {};
+        for (const p of inventory.purchases) {
+          if (!String(p.color || "").trim()) continue;
+          const k = catalogKey(p);
+          const t = p.date + "|" + String(p.id).padStart(15, "0");
+          if (!firstSeen[k] || t < firstSeen[k]) firstSeen[k] = t;
+        }
+        let changed = false;
+        Object.keys(firstSeen)
+          .filter((k) => !inventory.catalog.map[k])
+          .sort((a, b) => firstSeen[a].localeCompare(firstSeen[b]))
+          .forEach((k) => {
+            inventory.catalog.map[k] = inventory.catalog.next++;
+            changed = true;
+          });
+        return changed;
+      }
+
       function save() {
+        assignCatalogNumbers();
         try {
           localStorage.setItem(KEY_CFG, JSON.stringify(config));
           localStorage.setItem(KEY_SLS, JSON.stringify(sales));
@@ -2441,9 +2661,15 @@
         if (editingPurId != null) {
           const old = inventory.purchases.find((x) => x.id === editingPurId);
           const oldKey = old ? bucketKey(old) : null;
+          const oldCk = old && old.color ? catalogKey(old) : null;
           inventory.purchases = inventory.purchases.map((x) => (x.id === editingPurId ? { ...x, ...fields } : x));
           // If that bucket no longer exists, its usage history follows the edited purchase
           const newKey = bucketKey(fields);
+          const newCk = fields.color ? catalogKey(fields) : null;
+          if (oldCk && newCk && oldCk !== newCk && inventory.catalog.map[oldCk] && !inventory.catalog.map[newCk] && !inventory.purchases.some((x) => x.color && catalogKey(x) === oldCk)) {
+            inventory.catalog.map[newCk] = inventory.catalog.map[oldCk];
+            delete inventory.catalog.map[oldCk];
+          }
           if (oldKey && oldKey !== newKey && !inventory.purchases.some((x) => bucketKey(x) === oldKey))
             inventory.usages = inventory.usages.map((u) =>
               u.key === oldKey ? { ...u, key: newKey, brand: fields.brand, type: fields.type, color: fields.color, hex: fields.hex, weight: fields.weight } : u
@@ -2672,6 +2898,85 @@
           .slice(0, 3)
           .map((h, i) => `<span class="swatch" style="background:${h};left:${i * 5}px;z-index:${3 - i}"></span>`)
           .join("")}</div>`;
+      }
+
+      /* ---------- Colour catalogue (customer screenshot) ---------- */
+      function renderCatalog() {
+        const showBrand = !!meta.catBrand,
+          showQty = !!meta.catQty;
+        $("chipBrand").classList.toggle("on", showBrand);
+        $("chipQty").classList.toggle("on", showQty);
+
+        // one tile per material + colour, across brands and spool sizes
+        const tiles = new Map();
+        let unnamed = 0;
+        for (const b of buckets()) {
+          if (b.onHand <= 0) continue;
+          if (!String(b.color || "").trim()) {
+            unnamed += b.onHand;
+            continue;
+          }
+          const k = catalogKey(b);
+          let t = tiles.get(k);
+          if (!t) {
+            t = { key: k, type: b.type, color: b.color, hex: b.hex, no: inventory.catalog.map[k] || 0, qty: 0, brands: new Set(), last: "" };
+            tiles.set(k, t);
+          }
+          t.qty += b.onHand;
+          t.brands.add(b.brand);
+          if (b.last > t.last && b.hex) {
+            t.last = b.last;
+            t.hex = b.hex;
+          }
+        }
+        const list = [...tiles.values()];
+        const total = list.length;
+        $("catalogSub").textContent = `${total} colour${total === 1 ? "" : "s"} · updated ${fmtDate(localISO())}`;
+
+        if (!total) {
+          $("catalogBody").innerHTML = `<div class="empty"><strong>No named colours in stock</strong>Add a colour name to your filament purchases to see them here.${
+            unnamed ? `<br><br>${unnamed} spool${unnamed === 1 ? " has" : "s have"} no colour name.` : ""
+          }</div>`;
+          return;
+        }
+
+        // group by material in the same order as the material picker
+        const order = ALL_PRESET_TYPES;
+        const rank = (t) => (order.indexOf(t) === -1 ? 999 : order.indexOf(t));
+        const groups = {};
+        list.forEach((t) => (groups[t.type] ||= []).push(t));
+        const types = Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+
+        let html = "";
+        for (const type of types) {
+          const items = groups[type].sort((a, b) => a.no - b.no);
+          html += `<div class="cat-group"><div class="cat-group-title"><span>${esc(type)}</span><span>${items.length}</span></div><div class="cat-grid">`;
+          for (const t of items) {
+            html += `
+              <div class="cat-tile">
+                <span class="cat-no">#${t.no}</span>
+                ${showQty ? `<span class="cat-qty">×${t.qty}</span>` : ""}
+                <span class="cat-swatch${t.hex ? "" : " none"}" style="background:${t.hex || "transparent"}"></span>
+                <span class="cat-name">${esc(t.color)}</span>
+                ${showBrand ? `<span class="cat-brand">${esc([...t.brands].join(" / "))}</span>` : ""}
+              </div>`;
+          }
+          html += `</div></div>`;
+        }
+        if (unnamed) html += `<div class="cat-foot" style="margin-top:12px">${unnamed} spool${unnamed === 1 ? "" : "s"} without a colour name not shown</div>`;
+        $("catalogBody").innerHTML = html;
+      }
+
+      function openCatalog() {
+        if (assignCatalogNumbers()) save();
+        renderCatalog();
+        $("catalogOverlay").classList.add("open");
+        $("catalogOverlay").scrollTop = 0;
+        $("fab").style.display = "none";
+      }
+      function closeCatalog() {
+        $("catalogOverlay").classList.remove("open");
+        updateFab();
       }
 
       function renderStock() {
@@ -2946,6 +3251,21 @@
         updateUseInfo();
       };
       bindSwipe($("usageList"));
+      $("btnCatalog").onclick = (e) => {
+        e.stopPropagation();
+        openCatalog();
+      };
+      $("btnCloseCatalog").onclick = closeCatalog;
+      $("chipBrand").onclick = () => {
+        meta.catBrand = !meta.catBrand;
+        saveMeta();
+        renderCatalog();
+      };
+      $("chipQty").onclick = () => {
+        meta.catQty = !meta.catQty;
+        saveMeta();
+        renderCatalog();
+      };
       $("btnCloseInv").onclick = closeInvEditor;
       $("btnSaveInv").onclick = saveInv;
       $("invOverlay").onclick = (e) => {
