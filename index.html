@@ -1275,6 +1275,148 @@
         margin-top: 16px;
       }
 
+      .hero-btns {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+      #previewOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 660;
+        background: var(--bg);
+        display: none;
+        flex-direction: column;
+        padding: calc(var(--safe-t) + 10px) 16px calc(var(--safe-b) + 16px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #previewOverlay.open {
+        display: flex;
+      }
+      .pv-stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        margin: 10px 0 12px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: radial-gradient(circle at 50% 40%, #22324f 0%, #101b31 70%);
+        overflow: hidden;
+        touch-action: none;
+      }
+      .pv-stage canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .pv-empty,
+      .pv-busy {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        text-align: center;
+        color: var(--sub);
+        font-size: 0.75rem;
+      }
+      .pv-empty .btn {
+        width: auto;
+        padding: 14px 22px;
+      }
+      .pv-busy {
+        background: rgba(9, 19, 42, 0.75);
+        color: var(--text);
+        font-weight: 700;
+      }
+      .pv-reset {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        background: rgba(22, 35, 59, 0.9);
+        border: 1px solid var(--border);
+        color: var(--sub);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 0.68rem;
+        font-weight: 800;
+      }
+      .pv-chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 2px 2px 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .pv-chip {
+        position: relative;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 52px;
+        padding: 7px 6px 6px;
+        background: var(--card);
+        border: 2px solid transparent;
+        border-radius: 14px;
+        color: var(--sub);
+        font-size: 0.66rem;
+        font-weight: 800;
+        font-family: var(--mono);
+      }
+      .pv-chip.on {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .pv-chip input[type="color"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .pv-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+      }
+      .pv-dot.rainbow {
+        background: conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #f43f5e);
+      }
+      .pv-actions {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .pv-actions .btn:disabled {
+        opacity: 0.55;
+      }
+      .pv-hint {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.64rem;
+        margin-top: 10px;
+      }
+      .pv-tile {
+        padding: 6px 6px 10px;
+      }
+      .pv-tile img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        display: block;
+      }
+      .pv-tile .cat-no {
+        z-index: 1;
+      }
+
       #fabMenu {
         position: fixed;
         right: 18px;
@@ -1358,10 +1500,16 @@
               <div class="hero-label">Total filament spend</div>
               <div class="hero-total num">$<span id="spendTotal">0.00</span></div>
             </div>
+            <div class="hero-btns">
             <button class="pill-btn" id="btnCatalog" aria-label="Colour catalogue">
               <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-4a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3 4a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" /></svg>
               Colours
             </button>
+            <button class="pill-btn" id="btn3D" aria-label="3D preview">
+              <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3 6.5 3.6L12 11.5 5.5 7.9 12 4.3zM5 9.6l6 3.3v6.6l-6-3.3V9.6zm8 9.9v-6.6l6-3.3v6.6l-6 3.3z" /></svg>
+              3D
+            </button>
+            </div>
           </div>
           <div class="hero-stats">
             <div><span class="stat-label">In stock</span><span class="stat-val num" id="statOnHand">0</span></div>
@@ -1412,7 +1560,7 @@
             </div>
             <button class="link-btn hidden" id="btnUndoRestore">Undo last restore</button>
           </div>
-          <div class="version">Sol3D v2.5 · data stays on this device</div>
+          <div class="version">Sol3D v2.6 · data stays on this device</div>
         </div>
       </section>
     </div>
@@ -1437,6 +1585,55 @@
       </div>
       <div id="catalogBody"></div>
       <div class="cat-foot">Sol3D · quote the number to choose a colour</div>
+    </div>
+
+    <div id="previewOverlay" role="dialog" aria-modal="true">
+      <div id="pvViewerPane">
+        <div class="cat-head">
+          <div>
+            <h2>3D <span>Preview</span></h2>
+            <div class="cat-sub" id="pvSub"></div>
+          </div>
+          <button class="close-btn" id="btnClosePreview" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="pv-stage">
+          <canvas id="pvCanvas"></canvas>
+          <div class="pv-empty" id="pvEmpty">
+            <button class="btn accent" id="btnPickSTL">Choose STL file</button>
+            <span>The file is only used for this preview and isn't saved.</span>
+          </div>
+          <div class="pv-busy hidden" id="pvBusy">Loading model…</div>
+          <button class="pv-reset hidden" id="btnPvReset">Reset view</button>
+        </div>
+        <div id="pvControls" class="hidden">
+          <div class="field-label">Colour · tap to preview</div>
+          <div class="pv-chips" id="pvChips"></div>
+          <div class="pv-actions">
+            <button class="secondary-btn" id="btnPvNew">Other STL</button>
+            <button class="btn accent" id="btnPvRender">SHOW IN ALL COLOURS</button>
+          </div>
+          <div class="pv-hint">Drag to rotate · pinch to zoom · the colour sheet uses this exact angle</div>
+        </div>
+      </div>
+      <div id="pvGridPane" class="hidden">
+        <div class="cat-head">
+          <div>
+            <h2 id="pvGridTitle">Your model</h2>
+            <div class="cat-sub" id="pvGridSub"></div>
+          </div>
+          <button class="close-btn" id="btnClosePreview2" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="cat-tools">
+          <button class="chip" id="btnPvBack">‹ Change angle</button>
+          <button class="chip on" id="btnPvSave">Save image</button>
+        </div>
+        <div id="pvGrid"></div>
+        <div class="cat-foot">Sol3D · quote the number to choose a colour</div>
+      </div>
     </div>
 
     <div id="fabMenu">
@@ -2901,13 +3098,8 @@
       }
 
       /* ---------- Colour catalogue (customer screenshot) ---------- */
-      function renderCatalog() {
-        const showBrand = !!meta.catBrand,
-          showQty = !!meta.catQty;
-        $("chipBrand").classList.toggle("on", showBrand);
-        $("chipQty").classList.toggle("on", showQty);
-
-        // one tile per material + colour, across brands and spool sizes
+      // In-stock named colours, one per material + colour, grouped by material
+      function catalogTiles() {
         const tiles = new Map();
         let unnamed = 0;
         for (const b of buckets()) {
@@ -2930,7 +3122,21 @@
           }
         }
         const list = [...tiles.values()];
-        const total = list.length;
+        const rank = (t) => (ALL_PRESET_TYPES.indexOf(t) === -1 ? 999 : ALL_PRESET_TYPES.indexOf(t));
+        const byType = {};
+        list.forEach((t) => (byType[t.type] ||= []).push(t));
+        const groups = Object.keys(byType)
+          .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+          .map((type) => ({ type, items: byType[type].sort((a, b) => a.no - b.no) }));
+        return { groups, total: list.length, unnamed };
+      }
+
+      function renderCatalog() {
+        const showBrand = !!meta.catBrand,
+          showQty = !!meta.catQty;
+        $("chipBrand").classList.toggle("on", showBrand);
+        $("chipQty").classList.toggle("on", showQty);
+        const { groups, total, unnamed } = catalogTiles();
         $("catalogSub").textContent = `${total} colour${total === 1 ? "" : "s"} · updated ${fmtDate(localISO())}`;
 
         if (!total) {
@@ -2939,17 +3145,8 @@
           }</div>`;
           return;
         }
-
-        // group by material in the same order as the material picker
-        const order = ALL_PRESET_TYPES;
-        const rank = (t) => (order.indexOf(t) === -1 ? 999 : order.indexOf(t));
-        const groups = {};
-        list.forEach((t) => (groups[t.type] ||= []).push(t));
-        const types = Object.keys(groups).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-
         let html = "";
-        for (const type of types) {
-          const items = groups[type].sort((a, b) => a.no - b.no);
+        for (const { type, items } of groups) {
           html += `<div class="cat-group"><div class="cat-group-title"><span>${esc(type)}</span><span>${items.length}</span></div><div class="cat-grid">`;
           for (const t of items) {
             html += `
@@ -2965,6 +3162,235 @@
         }
         if (unnamed) html += `<div class="cat-foot" style="margin-top:12px">${unnamed} spool${unnamed === 1 ? "" : "s"} without a colour name not shown</div>`;
         $("catalogBody").innerHTML = html;
+      }
+
+      /* ---------- 3D preview (STL in stock colours) ---------- */
+      const PV_GREY = "#9ca3af";
+      let pvMod = null;
+      let pvViewer = null;
+      let pvSelected = null; // { hex, type, no, color } or custom
+      let pvRenders = []; // [{ type, items: [{ t, canvas }] }]
+      let pvFileName = "";
+
+      async function load3D() {
+        if (!pvMod) pvMod = await import("./vendor/preview3d.js");
+        return pvMod;
+      }
+
+      function pvShow(pane) {
+        $("pvViewerPane").classList.toggle("hidden", pane !== "viewer");
+        $("pvGridPane").classList.toggle("hidden", pane !== "grid");
+      }
+
+      function pvSetStatus() {
+        const has = pvViewer && pvViewer.hasModel();
+        $("pvEmpty").classList.toggle("hidden", !!has);
+        $("btnPvReset").classList.toggle("hidden", !has);
+        $("pvControls").classList.toggle("hidden", !has);
+        $("pvSub").textContent = has
+          ? `${pvFileName}${pvSelected && pvSelected.no ? ` · #${pvSelected.no} ${pvSelected.color}` : ""}`
+          : "Load an STL to see it in your stock colours";
+      }
+
+      function pvRenderChips() {
+        const { groups } = catalogTiles();
+        const all = groups.flatMap((g) => g.items);
+        let html = all
+          .map(
+            (t) => `<button class="pv-chip${pvSelected && pvSelected.key === t.key ? " on" : ""}" data-key="${esc(t.key)}">
+              <span class="pv-dot" style="background:${t.hex || PV_GREY}"></span><span>#${t.no}</span></button>`
+          )
+          .join("");
+        html += `<label class="pv-chip${pvSelected && pvSelected.custom ? " on" : ""}"><span class="pv-dot rainbow"></span><span>Pick</span>
+            <input type="color" id="pvCustom" value="${pvSelected && pvSelected.custom ? pvSelected.hex : "#ff6b35"}"></label>`;
+        $("pvChips").innerHTML = html;
+        $("btnPvRender").disabled = !all.length;
+        $("btnPvRender").textContent = all.length ? `SHOW IN ALL ${all.length} COLOURS` : "NO NAMED COLOURS IN STOCK";
+        $("pvCustom").oninput = (e) => pvPick({ custom: true, hex: e.target.value, type: "PLA Basic" });
+      }
+
+      function pvPick(sel) {
+        pvSelected = sel;
+        if (pvViewer) pvViewer.setColor(sel.hex || PV_GREY, pvMod.finishFor(sel.type));
+        document.querySelectorAll("#pvChips .pv-chip").forEach((c) =>
+          c.classList.toggle("on", sel.custom ? !c.dataset.key : c.dataset.key === sel.key)
+        );
+        pvSetStatus();
+      }
+
+      async function openPreview() {
+        $("previewOverlay").classList.add("open");
+        $("fab").style.display = "none";
+        pvShow("viewer");
+        pvSetStatus();
+        try {
+          await load3D();
+        } catch (e) {
+          alert("Couldn't load the 3D viewer. Connect to the internet once so it can be saved for offline use.");
+          closePreview();
+          return;
+        }
+        if (!pvViewer) {
+          // fresh canvas each time so the old WebGL context is fully released
+          const c = document.createElement("canvas");
+          c.id = "pvCanvas";
+          $("pvCanvas").replaceWith(c);
+          pvViewer = pvMod.createViewer(c);
+        }
+        pvRenderChips();
+        if (!pvSelected) {
+          const first = catalogTiles().groups.flatMap((g) => g.items)[0];
+          pvSelected = first ? { ...first, hex: first.hex || PV_GREY } : { custom: true, hex: "#ff6b35", type: "PLA Basic" };
+        }
+        pvPick(pvSelected);
+      }
+
+      function closePreview() {
+        $("previewOverlay").classList.remove("open");
+        if (pvViewer) pvViewer.dispose();
+        pvViewer = null;
+        pvRenders = [];
+        pvFileName = "";
+        $("pvGrid").innerHTML = "";
+        updateFab();
+      }
+
+      function pickSTL() {
+        const i = document.createElement("input");
+        i.type = "file"; // no accept filter: iOS greys out .stl otherwise
+        i.onchange = async () => {
+          const f = i.files[0];
+          if (!f) return;
+          if (!/\.stl$/i.test(f.name) && !confirm(`"${f.name}" doesn't look like an STL file. Try anyway?`)) return;
+          $("pvBusy").classList.remove("hidden");
+          await new Promise((r) => setTimeout(r, 30));
+          try {
+            await load3D();
+            if (!pvViewer) await openPreview();
+            pvViewer.loadSTL(await f.arrayBuffer());
+            pvFileName = f.name.replace(/\.stl$/i, "");
+            pvPick(pvSelected);
+          } catch (e) {
+            alert("Couldn't read that STL file." + (e && e.message ? `\n\n${e.message}` : ""));
+          }
+          $("pvBusy").classList.add("hidden");
+          pvSetStatus();
+        };
+        i.click();
+      }
+
+      async function pvRenderAll() {
+        if (!pvViewer || !pvViewer.hasModel()) return;
+        const { groups } = catalogTiles();
+        const count = groups.reduce((a, g) => a + g.items.length, 0);
+        if (!count) return;
+        const btn = $("btnPvRender");
+        btn.disabled = true;
+        pvRenders = [];
+        let n = 0;
+        for (const g of groups) {
+          const items = [];
+          for (const t of g.items) {
+            btn.textContent = `RENDERING ${++n} / ${count}…`;
+            await new Promise((r) => setTimeout(r, 0));
+            items.push({ t, canvas: pvViewer.snapshot(t.hex || PV_GREY, pvMod.finishFor(t.type), 360) });
+          }
+          pvRenders.push({ type: g.type, items });
+        }
+        if (pvSelected) pvViewer.setColor(pvSelected.hex || PV_GREY, pvMod.finishFor(pvSelected.type));
+        btn.disabled = false;
+        btn.textContent = `SHOW IN ALL ${count} COLOURS`;
+
+        const grid = $("pvGrid");
+        grid.innerHTML = "";
+        for (const g of pvRenders) {
+          const wrap = document.createElement("div");
+          wrap.className = "cat-group";
+          wrap.innerHTML = `<div class="cat-group-title"><span>${esc(g.type)}</span><span>${g.items.length}</span></div><div class="cat-grid"></div>`;
+          const cg = wrap.querySelector(".cat-grid");
+          for (const { t, canvas } of g.items) {
+            const tile = document.createElement("div");
+            tile.className = "cat-tile pv-tile";
+            tile.innerHTML = `<span class="cat-no">#${t.no}</span><img alt=""><span class="cat-name">${esc(t.color)}</span>`;
+            tile.querySelector("img").src = canvas.toDataURL("image/png");
+            cg.appendChild(tile);
+          }
+          grid.appendChild(wrap);
+        }
+        $("pvGridTitle").textContent = pvFileName || "Your model";
+        $("pvGridSub").textContent = `${count} colour${count === 1 ? "" : "s"} in stock · ${fmtDate(localISO())}`;
+        pvShow("grid");
+        $("previewOverlay").scrollTop = 0;
+      }
+
+      // Combine the grid into one shareable PNG
+      async function pvSaveImage() {
+        if (!pvRenders.length) return;
+        const W = 1080, pad = 48, gap = 24, cols = 3;
+        const tileW = (W - pad * 2 - gap * (cols - 1)) / cols;
+        const imgS = tileW - 28, tileH = imgS + 86;
+        let H = pad + 120;
+        for (const g of pvRenders) H += 64 + Math.ceil(g.items.length / cols) * (tileH + gap);
+        H += 60;
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const x = c.getContext("2d");
+        const font = (w, sz) => `${w} ${sz}px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif`;
+        const rr = (X, Y, w, h, r) => {
+          x.beginPath();
+          x.moveTo(X + r, Y);
+          x.arcTo(X + w, Y, X + w, Y + h, r);
+          x.arcTo(X + w, Y + h, X, Y + h, r);
+          x.arcTo(X, Y + h, X, Y, r);
+          x.arcTo(X, Y, X + w, Y, r);
+          x.closePath();
+        };
+        x.fillStyle = "#09132a";
+        x.fillRect(0, 0, W, H);
+        x.fillStyle = "#f1f5f9";
+        x.font = font(800, 52);
+        x.fillText(pvFileName || "Available colours", pad, pad + 48, W - pad * 2);
+        x.fillStyle = "#94a3b8";
+        x.font = font(600, 26);
+        x.fillText($("pvGridSub").textContent, pad, pad + 92);
+        let y = pad + 120;
+        for (const g of pvRenders) {
+          y += 24;
+          x.fillStyle = "#94a3b8";
+          x.font = font(800, 24);
+          x.fillText(g.type.toUpperCase(), pad, y + 16);
+          x.fillStyle = "#263552";
+          x.fillRect(pad, y + 30, W - pad * 2, 2);
+          y += 40;
+          g.items.forEach(({ t, canvas }, i) => {
+            const cx = pad + (i % cols) * (tileW + gap);
+            const cy = y + Math.floor(i / cols) * (tileH + gap);
+            rr(cx, cy, tileW, tileH, 24);
+            x.fillStyle = "#16233b";
+            x.fill();
+            x.strokeStyle = "#263552";
+            x.lineWidth = 2;
+            x.stroke();
+            x.drawImage(canvas, cx + 14, cy + 14, imgS, imgS);
+            x.fillStyle = "#86efac";
+            x.font = font(900, 26);
+            x.fillText(`#${t.no}`, cx + 18, cy + 40);
+            x.fillStyle = "#f1f5f9";
+            x.font = font(750, 30);
+            x.textAlign = "center";
+            x.fillText(t.color, cx + tileW / 2, cy + imgS + 58, tileW - 20);
+            x.textAlign = "left";
+          });
+          y += Math.ceil(g.items.length / cols) * (tileH + gap);
+        }
+        x.fillStyle = "#64748b";
+        x.font = font(600, 22);
+        x.textAlign = "center";
+        x.fillText("Sol3D · quote the number to choose a colour", W / 2, H - 28);
+        const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+        const safe = (pvFileName || "colours").replace(/[^\w\-]+/g, "_").slice(0, 40);
+        deliverFile(blob, `Sol3D_${safe}_colours.png`, "image/png");
       }
 
       function openCatalog() {
@@ -3099,7 +3525,7 @@
       }
 
       async function deliverFile(text, name, type) {
-        const blob = new Blob([text], { type });
+        const blob = text instanceof Blob ? text : new Blob([text], { type });
         // iOS Home Screen apps handle the share sheet far better than downloads
         try {
           const file = new File([blob], name, { type });
@@ -3256,6 +3682,24 @@
         openCatalog();
       };
       $("btnCloseCatalog").onclick = closeCatalog;
+      $("btn3D").onclick = (e) => {
+        e.stopPropagation();
+        openPreview();
+      };
+      $("btnClosePreview").onclick = closePreview;
+      $("btnClosePreview2").onclick = closePreview;
+      $("btnPickSTL").onclick = pickSTL;
+      $("btnPvNew").onclick = pickSTL;
+      $("btnPvReset").onclick = () => pvViewer && pvViewer.resetView();
+      $("btnPvRender").onclick = pvRenderAll;
+      $("btnPvBack").onclick = () => pvShow("viewer");
+      $("btnPvSave").onclick = pvSaveImage;
+      $("pvChips").onclick = (e) => {
+        const c = e.target.closest(".pv-chip[data-key]");
+        if (!c) return;
+        const t = catalogTiles().groups.flatMap((g) => g.items).find((x) => x.key === c.dataset.key);
+        if (t) pvPick({ ...t, hex: t.hex || PV_GREY });
+      };
       $("chipBrand").onclick = () => {
         meta.catBrand = !meta.catBrand;
         saveMeta();

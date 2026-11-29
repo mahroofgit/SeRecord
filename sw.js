@@ -2,7 +2,7 @@
 // Network-first: you always get the latest version when online,
 // and the cached copy when offline. Bump CACHE when shipping changes
 // to clean out old caches (not required for updates to reach users).
-const CACHE = "sol3d-v3";
+const CACHE = "sol3d-v4";
 const ASSETS = [
   "./",
   "index.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/apple-touch-icon.png",
+  "vendor/preview3d.js",
 ];
 
 self.addEventListener("install", (e) => {

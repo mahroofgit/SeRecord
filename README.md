@@ -8,6 +8,13 @@ Offline-first sales tracker for 3D print products. Built for iPhone (Safari / Ho
 - `index.html`: the whole app (UI + logic)
 - `sw.js`: service worker (network-first, works offline)
 - `manifest.json` + `icons/`: Home Screen app name and icon
+- `src/preview3d.js`: 3D STL preview (Three.js). Built into `vendor/preview3d.js`, which loads only when the 3D preview is opened
+
+### Rebuilding the 3D preview bundle
+```
+npm i three esbuild
+npx esbuild src/preview3d.js --bundle --format=esm --minify --target=safari15 --outfile=vendor/preview3d.js
+```
 
 ## Data (do not break this)
 All data lives in the device's `localStorage`:
