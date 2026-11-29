@@ -2,7 +2,7 @@
 // Network-first: you always get the latest version when online,
 // and the cached copy when offline. Bump CACHE when shipping changes
 // to clean out old caches (not required for updates to reach users).
-const CACHE = "sol3d-v4";
+const CACHE = "sol3d-v5";
 const ASSETS = [
   "./",
   "index.html",

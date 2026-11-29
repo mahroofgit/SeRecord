@@ -1560,7 +1560,7 @@
             </div>
             <button class="link-btn hidden" id="btnUndoRestore">Undo last restore</button>
           </div>
-          <div class="version">Sol3D v2.6 · data stays on this device</div>
+          <div class="version">Sol3D v2.7 · data stays on this device</div>
         </div>
       </section>
     </div>
@@ -3188,7 +3188,7 @@
         $("btnPvReset").classList.toggle("hidden", !has);
         $("pvControls").classList.toggle("hidden", !has);
         $("pvSub").textContent = has
-          ? `${pvFileName}${pvSelected && pvSelected.no ? ` · #${pvSelected.no} ${pvSelected.color}` : ""}`
+          ? `${pvFileName}${pvSelected && pvSelected.no ? ` · #${pvSelected.no} ${pvSelected.color}` : ""}${pvModelNote ? ` · ${pvModelNote}` : ""}`
           : "Load an STL to see it in your stock colours";
       }
 
@@ -3251,33 +3251,75 @@
         pvViewer = null;
         pvRenders = [];
         pvFileName = "";
+        pvModelNote = "";
         $("pvGrid").innerHTML = "";
         updateFab();
       }
 
+      // The file input lives in the page: iOS can drop the change event of a detached input,
+      // especially while a large file is still being copied from iCloud.
       function pickSTL() {
-        const i = document.createElement("input");
-        i.type = "file"; // no accept filter: iOS greys out .stl otherwise
-        i.onchange = async () => {
-          const f = i.files[0];
-          if (!f) return;
-          if (!/\.stl$/i.test(f.name) && !confirm(`"${f.name}" doesn't look like an STL file. Try anyway?`)) return;
-          $("pvBusy").classList.remove("hidden");
-          await new Promise((r) => setTimeout(r, 30));
-          try {
-            await load3D();
-            if (!pvViewer) await openPreview();
-            pvViewer.loadSTL(await f.arrayBuffer());
-            pvFileName = f.name.replace(/\.stl$/i, "");
-            pvPick(pvSelected);
-          } catch (e) {
-            alert("Couldn't read that STL file." + (e && e.message ? `\n\n${e.message}` : ""));
-          }
-          $("pvBusy").classList.add("hidden");
-          pvSetStatus();
-        };
+        let i = $("stlInput");
+        if (!i) {
+          i = document.createElement("input");
+          i.type = "file"; // no accept filter: iOS greys out .stl otherwise
+          i.id = "stlInput";
+          i.style.cssText = "position:fixed;left:-9999px;width:1px;height:1px;opacity:0";
+          i.addEventListener("change", () => {
+            const f = i.files && i.files[0];
+            i.value = ""; // allow picking the same file again
+            if (f) loadSTLFile(f);
+          });
+          document.body.appendChild(i);
+        }
+        pvBusy("Waiting for file…");
+        // if the picker is cancelled no event fires; clear the message when the page regains focus
+        const clear = () => setTimeout(() => !pvLoading && pvBusy(null), 1500);
+        window.addEventListener("focus", clear, { once: true });
         i.click();
       }
+
+      let pvLoading = false;
+      function pvBusy(text) {
+        $("pvBusy").classList.toggle("hidden", !text);
+        if (text) $("pvBusy").textContent = text;
+      }
+
+      async function loadSTLFile(f) {
+        if (!/\.stl$/i.test(f.name) && !confirm(`"${f.name}" doesn't look like an STL file. Try anyway?`)) {
+          pvBusy(null);
+          return;
+        }
+        pvLoading = true;
+        const mb = f.size / 1048576;
+        pvBusy(`Opening ${f.name} (${mb.toFixed(mb < 10 ? 1 : 0)} MB)…`);
+        await new Promise((r) => setTimeout(r, 30));
+        try {
+          await load3D();
+          if (!pvViewer) await openPreview();
+          let buf = await f.arrayBuffer();
+          const { geo, triangles, original } = await pvMod.parseSTL(buf, { maxTris: 300000, onProgress: (t) => pvBusy(t) });
+          buf = null; // let the browser free the file bytes
+          pvBusy("Preparing view…");
+          await new Promise((r) => setTimeout(r, 0));
+          pvViewer.setGeometry(geo);
+          pvFileName = f.name.replace(/\.stl$/i, "");
+          pvModelNote = original > triangles ? `simplified ${fmtCount(original)} → ${fmtCount(triangles)} triangles` : `${fmtCount(triangles)} triangles`;
+          pvPick(pvSelected);
+        } catch (e) {
+          alert(
+            "Couldn't open that STL file." +
+              (e && e.message ? `\n\n${e.message}` : "") +
+              (f.size > 80 * 1048576 ? "\n\nVery large files may need to be simplified first (Bambu Studio: right-click → Simplify model)." : "")
+          );
+        }
+        pvLoading = false;
+        pvBusy(null);
+        pvSetStatus();
+      }
+
+      let pvModelNote = "";
+      const fmtCount = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
       async function pvRenderAll() {
         if (!pvViewer || !pvViewer.hasModel()) return;
